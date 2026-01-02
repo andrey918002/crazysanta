@@ -30,7 +30,7 @@ return [
     'recipients' => [
         [
             'id'   => 1,
-            'name' => 'Little Tommy',
+            'name' => 'Little Fofka',
             'preferences' => [
                 'happy' => [
                     'items' => ['RC Car'],
@@ -56,7 +56,7 @@ return [
         ],
         [
             'id'   => 2,
-            'name' => 'Lily',
+            'name' => 'Boris Racoon',
             'preferences' => [
                 'happy' => [
                     'items' => ['Chocolate Bar'],

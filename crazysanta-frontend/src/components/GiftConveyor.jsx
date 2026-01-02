@@ -10,12 +10,19 @@ const CategoryIcon = ({ category, size = 32 }) => {
 };
 
 export default function GiftConveyor({ gifts }) {
+    if (!gifts || gifts.length === 0) return <div>Конвейер пуст...</div>;
+
     return (
         <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', padding: '10px' }}>
             {gifts.map((gift) => (
                 <div
                     key={gift.id}
-                    draggable // Делаем элемент перетаскиваемым
+                    draggable
+                    // При начале перетаскивания сохраняем ID подарка
+                    onDragStart={(e) => {
+                        e.dataTransfer.setData("giftId", gift.id);
+                        e.dataTransfer.effectAllowed = "move";
+                    }}
                     style={{
                         width: '100px',
                         height: '100px',
@@ -27,11 +34,17 @@ export default function GiftConveyor({ gifts }) {
                         justifyContent: 'center',
                         boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
                         cursor: 'grab',
-                        border: '2px solid #fff'
+                        border: '2px solid #fff',
+                        transition: 'transform 0.2s'
                     }}
+                    // Эффект при наведении
+                    onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
+                    onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1.0)'}
                 >
                     <CategoryIcon category={gift.category} />
-                    <span style={{ fontSize: '10px', marginTop: '5px', textAlign: 'center' }}>{gift.name}</span>
+                    <span style={{ fontSize: '10px', marginTop: '5px', textAlign: 'center', fontWeight: '500' }}>
+            {gift.name}
+          </span>
                 </div>
             ))}
         </div>

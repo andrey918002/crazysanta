@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Services\GameService;
 
 class GameController extends Controller
 {
@@ -78,5 +79,31 @@ class GameController extends Controller
         }
 
         return response()->json(['status' => 'error', 'message' => 'Assistant not found'], 404);
+    }
+    public function giveGift(Request $request, GameService $gameService)
+    {
+        $validated = $request->validate([
+            'gift_id' => 'required|integer',
+            'recipient_id' => 'required|integer',
+            'assistant_id' => 'required|integer'
+        ]);
+
+        // 1. Проверяем подарок через сервис
+        $result = $gameService->evaluateGift($validated['gift_id'], $validated['recipient_id']);
+
+        // 2. Обновляем очки в базе данных
+        DB::table('assistants')
+            ->where('id', $validated['assistant_id'])
+            ->increment('score', $result['points']);
+
+        // 3. Получаем новый итоговый счет
+        $newTotal = DB::table('assistants')->where('id', $validated['assistant_id'])->value('score');
+
+        return response()->json([
+            'points_earned' => $result['points'],
+            'new_total_score' => $newTotal,
+            'mood' => $result['mood'],
+            'dialog' => $result['dialog']
+        ]);
     }
 }

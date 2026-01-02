@@ -26,4 +26,6 @@ Route::patch('/assistant/{id}/score', [GameController::class, 'updateScore']);
 // удаление помощника
 Route::delete('/assistant/{id}', [GameController::class, 'destroy']);
 
+Route::post('/give-gift', [GameController::class, 'giveGift']);
+
 
