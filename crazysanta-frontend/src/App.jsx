@@ -1,35 +1,30 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useEffect } from 'react'
+import useGameStore from './store/useGameStore'
 
 function App() {
-  const [count, setCount] = useState(0)
+    const { gifts, fetchInitData, loading } = useGameStore();
 
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    useEffect(() => {
+        fetchInitData();
+    }, [fetchInitData]);
+
+    if (loading) return <h1>Magic is loading...</h1>;
+
+    return (
+        <div style={{ padding: '40px', fontFamily: 'sans-serif' }}>
+            <h1>🎅 Santa's Workshop API Test</h1>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+                <section>
+                    <h2>Gifts from Laravel:</h2>
+                    <ul>
+                        {gifts.map(gift => (
+                            <li key={gift.id}>{gift.name} <strong>({gift.type})</strong></li>
+                        ))}
+                    </ul>
+                </section>
+            </div>
+        </div>
+    )
 }
 
-export default App
+export default App;
