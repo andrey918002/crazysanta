@@ -66,4 +66,17 @@ class GameController extends Controller
 
         return response()->json(['status' => 'error', 'message' => 'Assistant not found'], 404);
     }
+    /**
+     * Удаляет помощника (завершение сессии)
+     */
+    public function destroy($id)
+    {
+        $deleted = DB::table('assistants')->where('id', $id)->delete();
+
+        if ($deleted) {
+            return response()->json(['status' => 'success', 'message' => 'Session finished']);
+        }
+
+        return response()->json(['status' => 'error', 'message' => 'Assistant not found'], 404);
+    }
 }

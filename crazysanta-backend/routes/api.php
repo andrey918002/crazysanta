@@ -23,4 +23,7 @@ Route::post('/assistant', [GameController::class, 'storeAssistant']);
 // Обновление баллов (добавим этот маршрут "на вырост")
 Route::patch('/assistant/{id}/score', [GameController::class, 'updateScore']);
 
+// удаление помощника
+Route::delete('/assistant/{id}', [GameController::class, 'destroy']);
+
 

@@ -1,28 +1,36 @@
 import { useEffect } from 'react'
 import useGameStore from './store/useGameStore'
+import WelcomeScreen from './components/WelcomeScreen'
+import GameWorld from './components/GameWorld';
 
 function App() {
-    const { gifts, fetchInitData, loading } = useGameStore();
+    const { assistant, fetchInitData, loading } = useGameStore();
 
     useEffect(() => {
         fetchInitData();
     }, [fetchInitData]);
 
-    if (loading) return <h1>Magic is loading...</h1>;
+    if (loading) return <div style={{ textAlign: 'center', marginTop: '50px' }}>Loading magic...</div>;
 
+    // Если помощник еще не зарегистрирован — показываем экран приветствия
+    if (!assistant) {
+        return <WelcomeScreen />;
+    }
+
+    // Если зарегистрирован — показываем основной интерфейс игры
     return (
-        <div style={{ padding: '40px', fontFamily: 'sans-serif' }}>
-            <h1>🎅 Santa's Workshop API Test</h1>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-                <section>
-                    <h2>Gifts from Laravel:</h2>
-                    <ul>
-                        {gifts.map(gift => (
-                            <li key={gift.id}>{gift.name} <strong>({gift.type})</strong></li>
-                        ))}
-                    </ul>
-                </section>
-            </div>
+        <div style={{ padding: '20px', maxWidth: '1000px', margin: '0 auto' }}>
+            <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #eee', paddingBottom: '10px' }}>
+                <h2 style={{ margin: 0 }}>🎅 Santa's Workshop</h2>
+                <div style={{ textAlign: 'right' }}>
+                    <div>Helper: <strong>{assistant.name}</strong></div>
+                    <div style={{ color: '#d42426', fontSize: '20px' }}>Score: {assistant.score}</div>
+                </div>
+            </header>
+
+            <main>
+                <GameWorld />
+            </main>
         </div>
     )
 }
