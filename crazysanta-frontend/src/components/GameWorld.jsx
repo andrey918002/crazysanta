@@ -1,23 +1,76 @@
-import GiftConveyor from './GiftConveyor';
-import ChildrenList from './ChildrenList';
+import { useEffect } from 'react';
 import useGameStore from '../store/useGameStore';
+import ChildrenList from './ChildrenList';
+import GiftConveyor from './GiftConveyor';
 
 export default function GameWorld() {
-    // Достаем recipients (получателей) вместо children
-    const { gifts, recipients } = useGameStore();
+    const {
+        activeRecipients, round, totalRounds, lastRoundDetails,
+        submitRound, nextRound, endGame, resetSession, assistant, timeLeft, tick
+    } = useGameStore();
+
+    useEffect(() => {
+        if (round === 'finished' || round === 0 || lastRoundDetails) return;
+        if (timeLeft <= 0) {
+            submitRound();
+            return;
+        }
+        const timer = setInterval(() => tick(), 1000);
+        return () => clearInterval(timer);
+    }, [timeLeft, round, lastRoundDetails, submitRound, tick]);
+
+    if (round === 'finished') {
+        return (
+            <div style={{
+                textAlign: 'center', padding: '60px 40px', backgroundColor: 'white',
+                borderRadius: '24px', border: '6px solid #d42426', marginTop: '40px',
+                boxShadow: '0 15px 35px rgba(0,0,0,0.15)', maxWidth: '700px'
+            }}>
+                <h1 style={{ fontSize: '48px', color: '#d42426' }}>🎅 Спасибо!</h1>
+                <p style={{ fontSize: '24px', color: '#333' }}>
+                    Санта благодарит тебя за щедрость, помощник <strong>{assistant?.name}</strong>!<br/>
+                    Твой итог: <strong style={{color: '#d42426'}}>{assistant?.score}</strong> баллов.
+                </p>
+                <button onClick={resetSession} style={{ padding: '18px 50px', fontSize: '22px', backgroundColor: '#d42426', color: 'white', border: 'none', borderRadius: '12px', cursor: 'pointer', fontWeight: 'bold' }}>
+                    Новая игра
+                </button>
+            </div>
+        );
+    }
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '40px', marginTop: '20px' }}>
-            <section>
-                <h3 style={{ borderLeft: '4px solid #d42426', paddingLeft: '10px' }}>Children Waiting:</h3>
-                {/* Передаем recipients в пропс children */}
-                <ChildrenList children={recipients} />
-            </section>
+        <div style={{ position: 'relative', width: '100%', maxWidth: '1000px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            {lastRoundDetails && <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.3)', zIndex: 1 }} />}
 
-            <section style={{ backgroundColor: '#f9f9f9', padding: '20px', borderRadius: '15px', border: '2px dashed #ccc' }}>
-                <h3 style={{ textAlign: 'center', color: '#666' }}>Gift Conveyor Belt</h3>
-                <GiftConveyor gifts={gifts} />
-            </section>
+            <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+                <div style={{ fontSize: '36px', fontWeight: '900', color: timeLeft < 5 ? '#d42426' : '#2c3e50' }}>
+                    Таймер: {timeLeft}с
+                </div>
+                <div style={{ color: '#95a5a6', fontSize: '18px' }}>
+                    Этап {round} из {totalRounds}
+                </div>
+            </div>
+
+            <ChildrenList recipients={activeRecipients} />
+            <div style={{ width: '100%', maxWidth: '900px', margin: '40px 0', borderTop: '2px dashed #ddd' }} />
+            <GiftConveyor />
+
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '25px', marginTop: '50px', width: '100%' }}>
+                {lastRoundDetails ? (
+                    <button onClick={nextRound} style={{ padding: '18px 70px', fontSize: '22px', backgroundColor: '#d42426', color: '#fff', border: 'none', borderRadius: '15px', cursor: 'pointer', zIndex: 10, fontWeight: 'bold' }}>
+                        {round === totalRounds ? 'К итогам ➔' : 'Продолжить ➔'}
+                    </button>
+                ) : (
+                    <>
+                        <button onClick={submitRound} style={{ padding: '15px 45px', fontSize: '18px', backgroundColor: '#28a745', color: '#fff', border: 'none', borderRadius: '12px', cursor: 'pointer', boxShadow: '0 5px 0 #1e7e34', fontWeight: 'bold' }}>
+                            Раздать подарки
+                        </button>
+                        <button onClick={endGame} style={{ padding: '15px 45px', fontSize: '18px', backgroundColor: '#6c757d', color: '#fff', border: 'none', borderRadius: '12px', cursor: 'pointer', boxShadow: '0 5px 0 #495057', fontWeight: 'bold' }}>
+                            Завершить смену
+                        </button>
+                    </>
+                )}
+            </div>
         </div>
     );
 }

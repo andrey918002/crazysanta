@@ -2,86 +2,67 @@ import { useEffect } from 'react'
 import useGameStore from './store/useGameStore'
 import WelcomeScreen from './components/WelcomeScreen'
 import GameWorld from './components/GameWorld';
+import './App.css'; // Импорт нашего чистого CSS
 
 function App() {
-    // Достаем нужные данные и метод сброса сессии из хранилища
-    const { assistant, fetchInitData, loading, finishSession } = useGameStore();
+    const { assistant, loading, fetchInitData } = useGameStore();
 
     useEffect(() => {
-        fetchInitData();
+        if (typeof fetchInitData === 'function') fetchInitData();
     }, [fetchInitData]);
 
-    // Обработчик завершения игры
-    const handleFinish = async () => {
-        const confirmed = window.confirm(
-            `Отличная работа, ${assistant.name}!\nВаш итоговый счет: ${assistant.score}\n\nЗавершить смену? (Данные будут удалены)`
-        );
+    if (loading) return <div style={{ textAlign: 'center', marginTop: '100px', fontSize: '24px' }}>🎄 Загрузка...</div>;
 
-        if (confirmed) {
-            await finishSession();
-        }
-    };
+    if (!assistant) return <WelcomeScreen />;
 
-    if (loading) return <div style={{ textAlign: 'center', marginTop: '50px' }}>Loading magic...</div>;
-
-    // 1. Экран входа (если assistant === null)
-    if (!assistant) {
-        return <WelcomeScreen />;
-    }
-
-    // 2. Основной экран игры
     return (
-        <div style={{ padding: '20px', maxWidth: '1000px', margin: '0 auto', fontFamily: 'sans-serif' }}>
-            <header style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                borderBottom: '2px solid #eee',
-                paddingBottom: '15px'
-            }}>
-                <div>
-                    <h2 style={{ margin: 0 }}>🎅 Santa's Workshop</h2>
-                    <button
-                        onClick={handleFinish}
-                        style={{
-                            marginTop: '8px',
-                            padding: '4px 12px',
-                            fontSize: '12px',
-                            backgroundColor: '#f8f9fa',
-                            border: '1px solid #ddd',
-                            borderRadius: '4px',
-                            cursor: 'pointer',
-                            color: '#666'
-                        }}
-                    >
-                        Завершить смену
-                    </button>
-                </div>
+        <div style={{
+            width: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            padding: '20px',
+            boxSizing: 'border-box'
+        }}>
+            <div style={{ width: '100%', maxWidth: '1100px' }}>
+                <header style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    borderBottom: '2px solid #eee',
+                    paddingBottom: '20px',
+                    marginBottom: '40px'
+                }}>
+                    <h1 style={{ margin: 0, color: '#d42426', fontSize: '32px', fontWeight: '800' }}>
+                        🎅 Мастерская Санты
+                    </h1>
 
-                <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '14px', color: '#555' }}>
-                        Helper: <strong>{assistant.name}</strong>
-                    </div>
                     <div style={{
-                        color: '#d42426',
-                        fontSize: '28px',
-                        fontWeight: 'bold',
-                        margin: '5px 0'
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '15px',
+                        backgroundColor: '#fff',
+                        padding: '10px 25px',
+                        borderRadius: '50px',
+                        boxShadow: '0 4px 15px rgba(0,0,0,0.05)',
+                        border: '1px solid #e0e0e0'
                     }}>
-                        Score: {assistant.score}
+                        <div style={{ fontSize: '16px', color: '#666' }}>
+                            Помощник: <strong style={{ color: '#007bff' }}>{assistant.name}</strong>
+                        </div>
+                        <div style={{ width: '1px', height: '25px', backgroundColor: '#ddd' }}></div>
+                        <div style={{ fontSize: '18px', fontWeight: '800', color: '#d42426' }}>
+                            Баллы: {assistant.score}
+                        </div>
                     </div>
-                </div>
-            </header>
+                </header>
 
-            <main>
-                <GameWorld />
-            </main>
-
-            <footer style={{ marginTop: '40px', textAlign: 'center', color: '#ccc', fontSize: '12px' }}>
-                &copy; 2026 Crazy Santa Game Workshop
-            </footer>
+                <main style={{ width: '100%' }}>
+                    <GameWorld />
+                </main>
+            </div>
         </div>
-    )
+    );
 }
 
 export default App;

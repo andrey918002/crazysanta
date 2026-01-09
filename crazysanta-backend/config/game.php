@@ -1,20 +1,30 @@
 <?php
 
 return [
-    /*
-    |--------------------------------------------------------------------------
-    | Santa's Assistant Game Configuration
-    |--------------------------------------------------------------------------
-    */
 
-    // Список всех подарков в БД (справочник для конвейера)
+    // список подарков
     'gifts' => [
-        ['id' => 1, 'name' => 'RC Car', 'type' => 'toy'],
-        ['id' => 2, 'name' => 'Chocolate Bar', 'type' => 'candy'],
-        ['id' => 3, 'name' => 'Woolen Scarf', 'type' => 'clothes'],
-        ['id' => 4, 'name' => 'Teddy Bear', 'type' => 'toy'],
-        ['id' => 5, 'name' => 'Lollipop', 'type' => 'candy'],
-        ['id' => 6, 'name' => 'Christmas Sweater', 'type' => 'clothes'],
+        ['id' => 1, 'name' => 'Резиновый дрын', 'type' => 'игрушки'],
+        ['id' => 2, 'name' => 'Сникерс', 'type' => 'еда'],
+        ['id' => 3, 'name' => 'Свитер', 'type' => 'одежда'],
+        ['id' => 4, 'name' => 'Водка', 'type' => 'напитки'],
+        ['id' => 5, 'name' => 'Плюшевый мишка', 'type' => 'игрушки'],
+        ['id' => 6, 'name' => 'Желуди', 'type' => 'еда'],
+        ['id' => 7, 'name' => 'Потняки', 'type' => 'одежда'],
+        ['id' => 8, 'name' => 'Радужная кола', 'type' => 'напитки'],
+        ['id' => 9, 'name' => 'Заводная обезьянка', 'type' => 'игрушки'],
+        ['id' => 10, 'name' => 'Гороховая каша', 'type' => 'еда'],
+        ['id' => 11, 'name' => 'Кокосовые штаны', 'type' => 'одежда'],
+        ['id' => 12, 'name' => 'Пакетик чая', 'type' => 'напитки'],
+        ['id' => 13, 'name' => 'Стимулятор простаты', 'type' => 'игрушки'],
+        ['id' => 14, 'name' => 'Уголь', 'type' => 'еда'],
+        ['id' => 15, 'name' => 'Женские трусы', 'type' => 'одежда'],
+        ['id' => 16, 'name' => 'Рыгань', 'type' => 'напитки'],
+        ['id' => 17, 'name' => 'Фомины яйца', 'type' => 'игрушки'],
+        ['id' => 18, 'name' => 'Говно', 'type' => 'еда'],
+        ['id' => 19, 'name' => 'Жесткая заделка', 'type' => 'одежда'],
+        ['id' => 20, 'name' => 'Вазелин', 'type' => 'напитки'],
+        ['id' => 21, 'name' => 'Арбуз', 'type' => 'еда'],
     ],
 
     // Система оценки (судейство)
@@ -23,7 +33,7 @@ return [
         'liked' => 10,  // Нравится тип подарка
         'neutral' => 0,   // Все равно
         'disliked' => -10, // Не нравится тип
-        'angry' => -100,// Противно (конкретный подарок или тип)
+        'angry' => -100,// Противно
     ],
 
     // Получатели и их предпочтения
@@ -33,24 +43,26 @@ return [
             'name' => 'Little Fofka',
             'preferences' => [
                 'happy' => [
-                    'items' => ['RC Car'],
-                    'dialogs' => ['This is exactly what I wanted!', 'Best Christmas ever! My own RC Car!', 'WOW! You are the best Santa assistant!']
+                    'items' => ['Говно', 'Гороховая каша', 'Резиновый дрын'],
+                    'dialogs' => ['Вкусное, жирное, хоть на хлеб мажь!', 'Поедим, пропердимся, та и спать пойдем!', 'Збс!!!']
                 ],
                 'liked' => [
-                    'types' => ['toy'],
-                    'dialogs' => ['Oh, I really like toys!', 'A new toy! Thank you so much!', 'I love playing with things like this.']
+                    'types' => ['еда', 'игрушки'],
+                    'items' => ['Стимулятор простаты'],
+                    'dialogs' => ['Ура жопная игрушка!', 'Все что жуется, все сожру!', 'С этим ночью поиграюсь!']
                 ],
                 'neutral' => [
-                    'types' => ['clothes'],
-                    'dialogs' => ['Well... what am I supposed to do with this?', 'Clothes? Okay, I guess...', 'Not very exciting, but thanks.']
+                    'types' => ['одежда'],
+                    'dialogs' => ['И что мне с этим делать? Ни в рот не взять, ни в жопу вставить!']
                 ],
                 'disliked' => [
-                    'types' => ['candy'],
-                    'dialogs' => ['I dont really like sweets.', 'Mom says candy is bad for my teeth.', 'Ugh, not a big fan of sugar.']
+                    'types' => ['напитки'],
+                    'items' => ['Фомины яйца'],
+                    'dialogs' => ['Не надо у меня и свои есть!', 'Тю, это ж для пидоров, а я гей!']
                 ],
                 'angry' => [
-                    'items' => ['Lollipop'],
-                    'dialogs' => ['I hate lollipops!', 'This is disgusting!', 'Are you trying to ruin my Christmas?']
+                    'items' => ['Уголь'],
+                    'dialogs' => ['УУУУ, бля!!! Фофка был хорошим мальчком!!!']
                 ],
             ]
         ],
@@ -59,24 +71,105 @@ return [
             'name' => 'Boris Racoon',
             'preferences' => [
                 'happy' => [
-                    'items' => ['Chocolate Bar'],
-                    'dialogs' => ['YES! Chocolate! My favorite!', 'I could eat this all day!', 'This is a dream come true!']
+                    'items' => ['Сникерс'],
+                    'dialogs' => ['Дай!Дай!Дай! Ом-ном-ном-ном...']
                 ],
                 'liked' => [
-                    'types' => ['candy'],
-                    'dialogs' => ['Sweets! Thank you!', 'I love candy!', 'Yummy! This looks delicious.']
+                    'types' => ['сладости'],
+                    'dialogs' => ['*Протягивает лапки*']
                 ],
                 'neutral' => [
-                    'types' => ['toy'],
-                    'dialogs' => ['An okay gift, I suppose.', 'I will put this in my room.', 'Thanks, I will find a use for it.']
+                    'types' => ['игрушки'],
+                    'dialogs' => ['*фыркает и недовольно отворачивается*']
                 ],
                 'disliked' => [
-                    'types' => ['clothes'],
-                    'dialogs' => ['Clothes again? Boring...', 'I was hoping for something else.', 'I have enough sweaters already.']
+                    'types' => ['одежда'],
+                    'dialogs' => ['Фыр... не вкусно и грустно']
                 ],
                 'angry' => [
-                    'items' => ['Woolen Scarf'],
-                    'dialogs' => ['It is so itchy! I hate it!', 'A scarf? Worst gift ever!', 'Take it back, I wont wear this!']
+                    'items' => ['Говно', 'Фомины яйца'],
+                    'dialogs' => [
+                        'Фыр! Ты это сейчас сам будешь есть!',
+                        'Фыр! Ты обалдел мне такое предлагать?!'
+                        ]
+                ],
+            ]
+        ],
+        [
+            'id'   => 3,
+            'name' => 'Stupid Pasha',
+            'preferences' => [
+                'happy' => [
+                    'items' => ['Рыгань', 'Плюшевый мишка'],
+                    'dialogs' => ['О! Похоже на Фомское!', 'Мишка! Правда в чем то белом и липком...']
+                ],
+                'liked' => [
+                    'types' => ['одежда'],
+                    'dialogs' => ['Сойдет.']
+                ],
+                'neutral' => [
+                    'types' => ['игрушки'],
+                    'dialogs' => ['А это съедобно?']
+                ],
+                'disliked' => [
+                    'types' => ['напитки'],
+                    'dialogs' => ['Воняет...']
+                ],
+                'angry' => [
+                    'items' => ['Вазелин', 'Жесткая заделка'],
+                    'dialogs' => ['У меня после этого срачка!', 'А срать как?']
+                ],
+            ]
+        ],
+        [
+            'id'   => 4,
+            'name' => 'Fat Gogi',
+            'preferences' => [
+                'happy' => [
+                    'items' => ['Женские трусы', 'Арбуз', 'Пакетик чая'],
+                    'dialogs' => ['Билять, как тэпэр послэ такова уснуть?', 'Можна покющат! *пиздит и чпокает*', '*кладет в рот и запивает с чайника*']
+                ],
+                'liked' => [
+                    'types' => ['сладости'],
+                    'dialogs' => ['Фкуфно!']
+                ],
+                'neutral' => [
+                    'types' => ['игрушки'],
+                    'dialogs' => ['Я щьто малэнкый?']
+                ],
+                'disliked' => [
+                    'types' => ['одежда'],
+                    'dialogs' => ['Это все бабское!']
+                ],
+                'angry' => [
+                    'items' => ['желуди'],
+                    'dialogs' => ['Я что похож на свинью?']
+                ],
+            ]
+        ],
+        [
+            'id'   => 5,
+            'name' => 'Drunken Vetal',
+            'preferences' => [
+                'happy' => [
+                    'items' => ['Водка', 'Заводная обезьяна'],
+                    'dialogs' => ['Я за бутылку родину продам, я за бутылку всех предам!', 'У-а-а! У-а-а! *радуется по обезьяньи*']
+                ],
+                'liked' => [
+                    'types' => ['напитки'],
+                    'dialogs' => ['Все что можно выпить, лейте мне в глотку!']
+                ],
+                'neutral' => [
+                    'types' => ['одежда'],
+                    'dialogs' => ['Нахуй мне это, я все равно пропью!']
+                ],
+                'disliked' => [
+                    'types' => ['игрушки'],
+                    'dialogs' => ['Если это не автомат, нахуй не нужно!']
+                ],
+                'angry' => [
+                    'items' => ['Пакетик чая'],
+                    'dialogs' => ['Хуйово пошло!']
                 ],
             ]
         ],

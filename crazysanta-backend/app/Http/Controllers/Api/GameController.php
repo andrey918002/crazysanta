@@ -9,9 +9,6 @@ use App\Services\GameService;
 
 class GameController extends Controller
 {
-    /**
-     * Отдает начальные данные игры из конфига
-     */
     public function getInitData()
     {
         return response()->json([
@@ -21,14 +18,9 @@ class GameController extends Controller
         ]);
     }
 
-    /**
-     * Сохраняет имя помощника и возвращает его ID
-     */
     public function storeAssistant(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255'
-        ]);
+        $validated = $request->validate(['name' => 'required|string|max:255']);
 
         $id = DB::table('assistants')->insertGetId([
             'name'       => $validated['name'],
@@ -37,73 +29,45 @@ class GameController extends Controller
             'updated_at' => now(),
         ]);
 
-        return response()->json([
-            'id'    => $id,
-            'name'  => $validated['name'],
-            'score' => 0
-        ]);
+        return response()->json(['id' => $id, 'name' => $validated['name'], 'score' => 0]);
     }
+
     /**
-     * Обновляет текущий счет помощника
+     * НОВАЯ ЛОГИКА: Обработка раунда (3 подарка сразу)
      */
-    public function updateScore(Request $request, $id)
-    {
-        // Валидируем данные: score должен быть целым числом
-        $validated = $request->validate([
-            'score' => 'required|integer'
-        ]);
-
-        // Обновляем запись в базе данных
-        $affected = DB::table('assistants')
-            ->where('id', $id)
-            ->update([
-                'score' => $validated['score'],
-                'updated_at' => now(),
-            ]);
-
-        if ($affected) {
-            return response()->json(['status' => 'success', 'new_score' => $validated['score']]);
-        }
-
-        return response()->json(['status' => 'error', 'message' => 'Assistant not found'], 404);
-    }
-    /**
-     * Удаляет помощника (завершение сессии)
-     */
-    public function destroy($id)
-    {
-        $deleted = DB::table('assistants')->where('id', $id)->delete();
-
-        if ($deleted) {
-            return response()->json(['status' => 'success', 'message' => 'Session finished']);
-        }
-
-        return response()->json(['status' => 'error', 'message' => 'Assistant not found'], 404);
-    }
-    public function giveGift(Request $request, GameService $gameService)
+    public function giveBatchGifts(Request $request, GameService $gameService)
     {
         $validated = $request->validate([
-            'gift_id' => 'required|integer',
-            'recipient_id' => 'required|integer',
-            'assistant_id' => 'required|integer'
+            'assistant_id' => 'required|integer',
+            'pairs'        => 'required|array|size:3', // Ожидаем массив из 3 пар {gift_id, recipient_id}
         ]);
 
-        // 1. Проверяем подарок через сервис
-        $result = $gameService->evaluateGift($validated['gift_id'], $validated['recipient_id']);
+        $roundTotalPoints = 0;
+        $details = [];
 
-        // 2. Обновляем очки в базе данных
+        foreach ($validated['pairs'] as $pair) {
+            $res = $gameService->evaluateGift($pair['gift_id'], $pair['recipient_id']);
+            $roundTotalPoints += $res['points'];
+            $details[] = $res;
+        }
+
+        // Обновляем общий счет в БД
         DB::table('assistants')
             ->where('id', $validated['assistant_id'])
-            ->increment('score', $result['points']);
+            ->increment('score', $roundTotalPoints);
 
-        // 3. Получаем новый итоговый счет
         $newTotal = DB::table('assistants')->where('id', $validated['assistant_id'])->value('score');
 
         return response()->json([
-            'points_earned' => $result['points'],
+            'round_points'    => $roundTotalPoints,
             'new_total_score' => $newTotal,
-            'mood' => $result['mood'],
-            'dialog' => $result['dialog']
+            'details'         => $details
         ]);
+    }
+
+    public function destroy($id)
+    {
+        DB::table('assistants')->where('id', $id)->delete();
+        return response()->json(['status' => 'success']);
     }
 }
