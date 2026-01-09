@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import useGameStore from './store/useGameStore'
 import WelcomeScreen from './components/WelcomeScreen'
 import GameWorld from './components/GameWorld';
-import './App.css'; // Импорт нашего чистого CSS
+import './App.css';
 
 function App() {
     const { assistant, loading, fetchInitData } = useGameStore();

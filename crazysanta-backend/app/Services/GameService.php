@@ -19,63 +19,45 @@ class GameService
         $giftName = $gift['name'];
         $giftType = $gift['type'];
 
-        // --- ЭТАП 1: ПРИОРИТЕТ КОНКРЕТНЫХ ПРЕДМЕТОВ (Specific Items) ---
+        // --- ЭТАП 1: КОНКРЕТНЫЕ ПРЕДМЕТОВ ---
 
-        // 1. ОБОЖАЕТ предмет
-        $happyIndex = array_search($giftName, $prefs['happy']['items'] ?? []);
-        if ($happyIndex !== false) {
-            return $this->formatResult($scoring['happy'], 'happy', $prefs['happy']['dialogs'], $happyIndex);
+        foreach (['happy', 'angry', 'liked', 'disliked'] as $mood) {
+            $itemIndex = array_search($giftName, $prefs[$mood]['items'] ?? []);
+            if ($itemIndex !== false) {
+                return $this->formatResult($scoring[$mood], $mood, $prefs[$mood]['dialogs'] ?? [], $itemIndex);
+            }
         }
 
-        // 2. НЕНАВИДИТ предмет
-        $angryIndex = array_search($giftName, $prefs['angry']['items'] ?? []);
-        if ($angryIndex !== false) {
-            return $this->formatResult($scoring['angry'], 'angry', $prefs['angry']['dialogs'], $angryIndex);
+        // --- ЭТАП 2: ТИПЫ (с учетом порядка) ---
+
+        foreach (['liked', 'disliked'] as $mood) {
+            $typeIndex = array_search($giftType, $prefs[$mood]['types'] ?? []);
+            if ($typeIndex !== false) {
+                // Индекс диалога = кол-во предметов + порядковый номер типа
+                $itemsCount = count($prefs[$mood]['items'] ?? []);
+                $dialogIndex = $itemsCount + $typeIndex;
+
+                return $this->formatResult($scoring[$mood], $mood, $prefs[$mood]['dialogs'] ?? [], $dialogIndex);
+            }
         }
-
-        // 3. НРАВИТСЯ конкретный предмет
-        $likedItemIndex = array_search($giftName, $prefs['liked']['items'] ?? []);
-        if ($likedItemIndex !== false) {
-            return $this->formatResult($scoring['liked'], 'liked', $prefs['liked']['dialogs'], $likedItemIndex);
-        }
-
-        // 4. НЕ НРАВИТСЯ конкретный предмет
-        $dislikedItemIndex = array_search($giftName, $prefs['disliked']['items'] ?? []);
-        if ($dislikedItemIndex !== false) {
-            return $this->formatResult($scoring['disliked'], 'disliked', $prefs['disliked']['dialogs'], $dislikedItemIndex);
-        }
-
-
-        // --- ЭТАП 2: ПРИОРИТЕТ ТИПОВ (General Categories) ---
-
-        // 5. НРАВИТСЯ ТИП (например, вся "одежда")
-        if (in_array($giftType, $prefs['liked']['types'] ?? [])) {
-            return $this->formatResult($scoring['liked'], 'liked', $prefs['liked']['dialogs']);
-        }
-
-        // 6. НЕ НРАВИТСЯ ТИП
-        if (in_array($giftType, $prefs['disliked']['types'] ?? [])) {
-            return $this->formatResult($scoring['disliked'], 'disliked', $prefs['disliked']['dialogs']);
-        }
-
 
         // --- ЭТАП 3: ДЕФОЛТ ---
-
-        // 7. НЕЙТРАЛЬНО (все равно)
-        return $this->formatResult($scoring['neutral'], 'neutral', $prefs['neutral']['dialogs']);
+        return $this->formatResult($scoring['neutral'], 'neutral', $prefs['neutral']['dialogs'] ?? []);
     }
 
     private function formatResult($points, $mood, $dialogs, $index = null)
     {
+        // Если индекс определен и такой диалог есть — берем его
         if ($index !== null && isset($dialogs[$index])) {
             $dialog = $dialogs[$index];
         } else {
+            // Иначе (для нейтрального или если забыли прописать) — рандом
             $dialog = !empty($dialogs) ? $dialogs[array_rand($dialogs)] : 'Спасибо!';
         }
 
         return [
             'points' => $points,
-            'mood' => $mood,
+            'mood'   => $mood,
             'dialog' => $dialog
         ];
     }

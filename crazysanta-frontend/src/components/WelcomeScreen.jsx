@@ -3,15 +3,17 @@ import useGameStore from '../store/useGameStore';
 
 export default function WelcomeScreen() {
     const [name, setName] = useState('');
-    // Заменяем старый метод на новый startGame
+
+    // ИСПРАВЛЕНО: берем startGame вместо registerAssistant
     const startGame = useGameStore((state) => state.startGame);
+    // Добавляем флаг загрузки из стора для контроля кнопки
     const loading = useGameStore((state) => state.loading);
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        // Проверяем имя и не идет ли сейчас загрузка
         if (name.trim() && !loading) {
-            // Теперь вызываем startGame, который сделает всё:
-            // и регистрацию в БД, и подготовку подарков/детей
+            // ИСПРАВЛЕНО: вызываем startGame
             startGame(name);
         }
     };
@@ -20,13 +22,14 @@ export default function WelcomeScreen() {
         <div style={{ textAlign: 'center', marginTop: '100px', fontFamily: 'sans-serif' }}>
             <h1>🎅 Welcome, New Assistant!</h1>
             <p>Please enter your name to start helping Santa in the workshop:</p>
+
             <form onSubmit={handleSubmit}>
                 <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Enter your name..."
-                    disabled={loading}
+                    disabled={loading} // блокируем ввод при загрузке
                     style={{
                         padding: '10px',
                         fontSize: '16px',
@@ -37,6 +40,7 @@ export default function WelcomeScreen() {
                 />
                 <button
                     type="submit"
+                    // кнопка неактивна, если имя пустое или идет магия на бэкенде
                     disabled={loading || !name.trim()}
                     style={{
                         marginLeft: '10px',
@@ -49,9 +53,11 @@ export default function WelcomeScreen() {
                         fontWeight: 'bold'
                     }}
                 >
+                    {/* Визуальная смена текста при загрузке */}
                     {loading ? 'Magic is happening...' : 'Start Game'}
                 </button>
             </form>
+
             <div style={{ marginTop: '20px', color: '#666', fontSize: '14px' }}>
                 You will have 18 gifts and 6 rounds to make children happy!
             </div>
